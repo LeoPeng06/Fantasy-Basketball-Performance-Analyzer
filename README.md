@@ -38,8 +38,6 @@ A comprehensive tool for analyzing NBA player performance and projecting fantasy
    - Update `config.py` with your NBA API credentials
    - Run `python/python/data_ingestion.py` to fetch data
 
-4. Open the Power BI template in `powerbi/` to view the dashboard
-
 ## Usage
 
 1. Data Ingestion:
@@ -55,7 +53,5 @@ A comprehensive tool for analyzing NBA player performance and projecting fantasy
 
 Feel free to submit issues and enhancement requests!
 
-## License
 
-MIT License
  
