@@ -1,0 +1,63 @@
+{
+    "version": "1.0",
+    "connections": [
+        {
+            "name": "FantasyBasketball",
+            "kind": "sql",
+            "connectionString": "Server=${DB_SERVER};Database=${DB_NAME};User ID=${DB_USER};Password=${DB_PASSWORD}",
+            "impersonationMode": "impersonateCurrentUser"
+        }
+    ],
+    "visualizations": [
+        {
+            "name": "PlayerPerformance",
+            "type": "lineChart",
+            "query": """
+                SELECT 
+                    p.name,
+                    g.game_date,
+                    fp.standard_points,
+                    fp.ppr_points
+                FROM fantasy_points fp
+                JOIN players p ON fp.player_id = p.player_id
+                JOIN games g ON fp.game_id = g.game_id
+                ORDER BY g.game_date DESC
+            """
+        },
+        {
+            "name": "TopPlayers",
+            "type": "table",
+            "query": """
+                SELECT TOP 20
+                    p.name,
+                    AVG(fp.standard_points) as avg_standard_points,
+                    AVG(fp.ppr_points) as avg_ppr_points,
+                    COUNT(DISTINCT g.game_id) as games_played
+                FROM fantasy_points fp
+                JOIN players p ON fp.player_id = p.player_id
+                JOIN games g ON fp.game_id = g.game_id
+                GROUP BY p.name
+                ORDER BY avg_standard_points DESC
+            """
+        },
+        {
+            "name": "Projections",
+            "type": "table",
+            "query": """
+                SELECT TOP 20
+                    p.name,
+                    pp.projected_standard_points,
+                    pp.projected_ppr_points,
+                    pp.confidence_interval_lower,
+                    pp.confidence_interval_upper
+                FROM player_projections pp
+                JOIN players p ON pp.player_id = p.player_id
+                WHERE pp.projection_date = (
+                    SELECT MAX(projection_date)
+                    FROM player_projections
+                )
+                ORDER BY pp.projected_standard_points DESC
+            """
+        }
+    ]
+} 
