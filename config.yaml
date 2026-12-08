@@ -1,0 +1,44 @@
+data:
+  # Seasons whose regular-season player game logs are pulled and cached.
+  seasons: ["2021-22", "2022-23", "2023-24", "2024-25"]
+  raw_dir: data/raw
+  # "auto" tries nba_api (stats.nba.com) and falls back to the official
+  # data.nba.com v2015 game-detail feed. Provenance is written to meta.json.
+  source: auto
+
+features:
+  min_history_games: 10        # eval rows need this many prior games
+  min_avg_minutes: 15          # eval rows need this prior-game average minutes
+  ewm_halflives: [3, 8, 20]    # games
+  rolling_windows: [5, 10, 20] # games
+  opp_min_games: 5             # opponent context needs this many prior games
+
+backtest:
+  warmup_season: "2022-23"     # tuning season; never scored. Earlier seasons are training history only
+  tune_split_date: "2023-01-15" # tune on warmup season: fit before, validate after
+  retrain_every_weeks: 4
+  ewma_halflife_grid: [1.5, 3, 5, 8, 12, 20, 30]
+  ridge_alpha_grid: [1, 10, 100, 1000]
+  hgb:
+    max_iter: 150
+    learning_rate: 0.06
+    max_depth: 4
+    min_samples_leaf: 100
+    l2_regularization: 1.0
+  hgb_clf: {max_iter: 150, learning_rate: 0.06, max_depth: 4, min_samples_leaf: 100, l2_regularization: 1.0}
+  logit_C: 0.3
+  seed: 7
+
+matchups:
+  n_teams: 12
+  roster_size: 10              # players per team, snake-drafted from pre-week career-to-date value
+  pairings_per_week: 20        # random head-to-head pairings simulated per week
+  mc_draws: 300                # Monte Carlo draws per week for win probabilities
+
+output:
+  results_dir: results
+
+forward:
+  live_season: auto            # July rolls over to the next NBA season; override with "YYYY-YY"
+  dir: forward
+  horizon_days: 3

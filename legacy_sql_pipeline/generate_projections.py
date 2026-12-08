@@ -1,10 +1,13 @@
 import os
 import sys
 from datetime import datetime, timedelta
-import pandas as pd
-from dotenv import load_dotenv
-import pyodbc
 import logging
+
+try:  # optional SQL sink: the modeling pipeline in src/fantasy_quant never imports this
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv():
+        return False
 
 # Set up logging
 logging.basicConfig(
@@ -30,8 +33,19 @@ connStr = (
     f'PWD={password}'
 )
 
+# Players on either team of an upcoming game. The OR is parenthesised: the original
+# `home IN (...) OR away IN (...) AND is_active = 1` bound AND tighter than OR, so it
+# returned every player in any game involving either team, active or not.
+PLAYERS_FOR_GAME_SQL = """
+    SELECT p.player_id
+    FROM players p
+    WHERE p.team IN (?, ?)
+    AND p.is_active = 1
+"""
+
 def getDbConnection():
     """Create and return a database connection"""
+    import pyodbc
     try:
         conn = pyodbc.connect(connStr)
         return conn
@@ -78,15 +92,7 @@ def generateProjections():
                 awayTeam = game.away_team
                 
                 # Get players from both teams
-                cursor.execute("""
-                    SELECT DISTINCT p.player_id
-                    FROM players p
-                    JOIN player_game_stats pgs ON p.player_id = pgs.player_id
-                    JOIN games g ON pgs.game_id = g.game_id
-                    WHERE g.home_team IN (?, ?)
-                    OR g.away_team IN (?, ?)
-                    AND p.is_active = 1
-                """, (homeTeam, awayTeam, homeTeam, awayTeam))
+                cursor.execute(PLAYERS_FOR_GAME_SQL, (homeTeam, awayTeam))
                 
                 playerIds = [row[0] for row in cursor.fetchall()]
                 

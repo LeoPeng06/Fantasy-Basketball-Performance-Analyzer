@@ -1,0 +1,32 @@
+{
+  "ewma_halflife": {
+    "pts": 8,
+    "reb": 8,
+    "ast": 8,
+    "stl": 30,
+    "blk": 20,
+    "tpm": 12,
+    "tov": 12,
+    "fgm": 8,
+    "fga": 5,
+    "ftm": 12,
+    "fta": 12,
+    "minutes": 3
+  },
+  "ridge_alpha": {
+    "pts": 10,
+    "reb": 100,
+    "ast": 100,
+    "stl": 1000,
+    "blk": 100,
+    "tpm": 10,
+    "tov": 100,
+    "fgm": 10,
+    "fga": 10,
+    "ftm": 1000,
+    "fta": 1000,
+    "minutes": 10
+  },
+  "n_features": 127,
+  "n_avail_features": 17
+}
